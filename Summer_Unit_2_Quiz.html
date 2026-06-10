@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waves: Sound & Light Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F3EE; --surface: #FFFFFF; --border: #E2DED6; --text: #1A1A18;
+    --muted: #7A7770; --accent: #2563EB; --accent-light: #DBEAFE;
+    --green: #16A34A; --green-light: #DCFCE7; --red: #DC2626; --red-light: #FEE2E2; --radius: 12px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem 4rem; }
+  .container { width: 100%; max-width: 620px; }
+  header { margin-bottom: 2rem; }
+  .tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-light); padding: 4px 10px; border-radius: 99px; margin-bottom: 0.75rem; }
+  header h1 { font-size: 26px; font-weight: 600; line-height: 1.3; color: var(--text); }
+  header p { font-size: 14px; color: var(--muted); margin-top: 0.4rem; }
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .progress-track { flex: 1; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+  .progress-label { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .dots { display: flex; gap: 5px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
+  .dot.correct { background: var(--green); } .dot.wrong { background: var(--red); } .dot.current { background: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; margin-bottom: 1rem; }
+  .q-num { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 0.6rem; }
+  .q-text { font-size: 18px; font-weight: 500; line-height: 1.5; color: var(--text); }
+  .options { display: flex; flex-direction: column; gap: 8px; margin-top: 1.5rem; }
+  .opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; font-size: 15px; color: var(--text); text-align: left; transition: border-color 0.15s, background 0.15s; font-family: 'DM Sans', sans-serif; line-height: 1.4; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-light); }
+  .opt:disabled { cursor: default; }
+  .opt-key { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; min-width: 22px; text-align: center; color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+  .opt.correct { background: var(--green-light); border-color: var(--green); color: #14532D; }
+  .opt.correct .opt-key { background: #BBF7D0; border-color: var(--green); color: #14532D; }
+  .opt.wrong { background: var(--red-light); border-color: var(--red); color: #7F1D1D; }
+  .opt.wrong .opt-key { background: #FECACA; border-color: var(--red); color: #7F1D1D; }
+  .opt.reveal { background: var(--green-light); border-color: var(--green); color: #14532D; opacity: 0.75; }
+  .opt.reveal .opt-key { background: #BBF7D0; border-color: var(--green); color: #14532D; }
+  .feedback { margin-top: 1rem; padding: 12px 14px; border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  .feedback.correct { background: var(--green-light); color: #14532D; border: 1px solid #86EFAC; }
+  .feedback.wrong { background: var(--red-light); color: #7F1D1D; border: 1px solid #FECACA; }
+  .feedback strong { font-weight: 600; }
+  .btn-row { display: flex; justify-content: flex-end; margin-top: 1rem; }
+  .btn { padding: 10px 22px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 15px; cursor: pointer; color: var(--text); transition: background 0.15s; }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #1D4ED8; }
+  .score-wrap { text-align: center; padding: 2rem 1rem; }
+  .score-circle { width: 110px; height: 110px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .score-big { font-size: 32px; font-weight: 600; }
+  .score-total { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .score-heading { font-size: 20px; font-weight: 600; margin-bottom: 0.5rem; }
+  .score-msg { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 1.75rem; }
+  .results-list { text-align: left; margin-bottom: 1.75rem; }
+  .result-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .result-item:last-child { border-bottom: none; }
+  .result-icon { font-size: 14px; font-weight: 700; min-width: 20px; padding-top: 1px; }
+  .result-icon.c { color: var(--green); } .result-icon.w { color: var(--red); }
+  .result-q { color: var(--text); flex: 1; line-height: 1.5; }
+  .result-correct { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .btn-row-score { display: flex; justify-content: center; gap: 10px; margin-top: 0; flex-wrap: wrap; }
+  .btn-save { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-save:hover { background: var(--bg); }
+  .print-header { display: none; }
+  @media print {
+    body { background: #fff; padding: 1rem; }
+    .dots, .progress-row { display: none; }
+    .card { border: none; box-shadow: none; padding: 0; }
+    .btn-row-score { display: none; }
+    .print-header { display: block; margin-bottom: 1.5rem; border-bottom: 2px solid #1A1A18; padding-bottom: 1rem; }
+    .print-header h2 { font-size: 18px; font-weight: 600; }
+    .print-header p { font-size: 13px; color: #555; margin-top: 4px; }
+    .score-circle { border: 2px solid #1A1A18; }
+    .result-item { page-break-inside: avoid; }
+    header { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="tag">Unit 2 · Summer Term</div>
+    <h1>Waves: Sound &amp; Light</h1>
+    <p>10 questions · KS3 Science</p>
+  </header>
+  <div id="app"></div>
+</div>
+<script>
+const questions = [
+  { q: "Why can sound not travel through space?", opts: ["Space is too cold for sound waves to form", "Sound is a mechanical wave that requires particles to travel — space is a vacuum with no particles", "Sound travels too slowly to cross the distances in space", "Sound waves are absorbed by gravity in space"], ans: 1, fb: "Sound is a mechanical wave — it needs particles to pass vibrations from one to the next. A vacuum has no particles, so there is nothing to carry the wave. This is why explosions in space films are silent in reality." },
+  { q: "In the straw oboe investigation, what happened to the pitch when the straw was cut shorter?", opts: ["The pitch got lower because less air could vibrate", "The pitch got higher because a shorter air column vibrates at a higher frequency", "The pitch stayed the same regardless of length", "The sound got louder but the pitch did not change"], ans: 1, fb: "A shorter straw means a shorter vibrating air column. Shorter air columns vibrate at higher frequencies, producing a higher pitch. This is the same principle as a trumpet player changing note length with valves." },
+  { q: "What is the difference between frequency and amplitude in a sound wave?", opts: ["Frequency is loudness; amplitude is pitch", "Frequency is the number of waves per second (pitch); amplitude is the height of the wave (loudness)", "Frequency and amplitude are the same thing measured differently", "Amplitude is the speed of the wave; frequency is the distance between waves"], ans: 1, fb: "Frequency is the number of complete waves per second, measured in hertz (Hz) — it determines pitch. Amplitude is the height of the wave — it determines loudness. They are independent: a sound can be loud and low-pitched, or quiet and high-pitched." },
+  { q: "Thunder is heard 6 seconds after lightning is seen. Using the speed of sound as 340 m/s, how far away is the storm?", opts: ["340 m", "6 m", "2040 m", "56 m"], ans: 2, fb: "Distance = speed × time = 340 × 6 = 2040 m (about 2 km). Light travels almost instantly, so the gap between seeing lightning and hearing thunder tells you how far away the storm is." },
+  { q: "Sound is a longitudinal wave. What does this mean?", opts: ["Particles move perpendicular to the direction of energy travel", "The wave can only travel through solids", "Particles vibrate parallel to the direction of energy travel, creating compressions and rarefactions", "The wave travels in a straight line only"], ans: 2, fb: "In a longitudinal wave, particles vibrate parallel to (in the same direction as) the direction the wave travels. This creates areas of compression (particles pushed together) and rarefaction (particles spread apart). Sound is longitudinal; light is transverse." },
+  { q: "Why does a pencil appear bent when placed in a glass of water?", opts: ["Water magnifies the pencil making it look larger on one side", "Light changes speed as it moves from water to air, causing it to change direction — this is refraction", "The water pressure pushes the pencil sideways", "The pencil reflects off the bottom of the glass"], ans: 1, fb: "When light passes from water (denser) to air (less dense), it changes speed. This change in speed causes a change in direction — refraction. The pencil is straight, but the light reaching your eye from the submerged part has changed direction, making it appear bent." },
+  { q: "What does a prism do to white light, and why?", opts: ["It blocks most colours and only allows white light through", "It splits white light into a spectrum because different colours refract by different amounts", "It reflects white light back as separate colours", "It converts light energy into sound energy"], ans: 1, fb: "White light is made up of all colours of the visible spectrum. When white light passes through a prism, different colours (frequencies) refract by slightly different amounts. Red refracts least; violet refracts most. This separates white light into a spectrum (ROYGBIV)." },
+  { q: "What is the difference between reflection and refraction?", opts: ["Reflection is bouncing off a surface; refraction is bending as light passes from one medium to another", "Reflection changes the colour of light; refraction changes its speed only", "Refraction only happens with mirrors; reflection only happens with water", "They are the same process with different names"], ans: 0, fb: "Reflection is when light bounces off a surface (angle of incidence = angle of reflection). Refraction is when light passes from one medium to another and changes speed, causing it to change direction. Both were investigated in the light carousel." },
+  { q: "Why does sound travel faster in steel than in air?", opts: ["Steel is hotter than air, which speeds up all waves", "Steel particles are closer together, so vibrations are passed on more quickly", "Steel is a better conductor of electricity, which helps carry sound", "Sound travels slower in steel — the particles are harder to move"], ans: 1, fb: "Sound speed depends on how closely packed the particles are. In steel, particles are very close together, so vibrations pass from one to the next very quickly (~5000 m/s). In air, particles are far apart, so the transfer is slower (~340 m/s)." },
+  { q: "In the light investigation carousel, what was the evidence that white light contains many colours?", opts: ["The mirror changed the colour of reflected light", "Shining white light through a prism or onto a CD produced a visible spectrum of colours", "The water in the refraction station appeared coloured", "The torch beam split into two beams"], ans: 1, fb: "Both the prism (Station 4) and the CD (Station 3) split white light into a spectrum of colours — red, orange, yellow, green, blue, indigo, violet. This shows that white light is not a single colour but contains all colours of the visible spectrum mixed together." }
+];
+let current = 0, score = 0, answered = [], results = [];
+const keys = ['A','B','C','D'];
+const app = document.getElementById('app');
+function render() {
+  if (current >= questions.length) { renderScore(); return; }
+  const q = questions[current];
+  const done = answered[current] !== undefined;
+  const pct = Math.round((current / questions.length) * 100);
+  app.innerHTML = `
+    <div class="dots">${questions.map((_,i) => { let c='dot'; if(i===current)c+=' current'; else if(results[i]===true)c+=' correct'; else if(results[i]===false)c+=' wrong'; return `<div class="${c}"></div>`; }).join('')}</div>
+    <div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-label">${current+1} / ${questions.length}</span></div>
+    <div class="card">
+      <div class="q-num">Question ${current+1}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${q.opts.map((opt,i) => { let cls='opt'; if(done){if(i===q.ans&&i===answered[current])cls+=' correct'; else if(i===q.ans)cls+=' reveal'; else if(i===answered[current])cls+=' wrong';} return `<button class="${cls}" ${done?'disabled':''} onclick="choose(${i})"><span class="opt-key">${keys[i]}</span>${opt}</button>`; }).join('')}</div>
+      ${done?`<div class="feedback ${results[current]?'correct':'wrong'}"><strong>${results[current]?'✓ Correct!':'✗ Not quite.'}</strong> ${q.fb}</div>`:''}
+    </div>
+    ${done?`<div class="btn-row"><button class="btn btn-primary" onclick="next()">${current<questions.length-1?'Next question →':'See my results →'}</button></div>`:''}`;
+}
+function choose(i) { if(answered[current]!==undefined)return; answered[current]=i; results[current]=(i===questions[current].ans); if(results[current])score++; render(); }
+function next() { current++; render(); }
+function renderScore() {
+  const pct=Math.round((score/questions.length)*100);
+  let heading,msg;
+  if(pct>=90){heading='Outstanding!';msg='You have a strong grasp of sound and light waves. Excellent work!';}
+  else if(pct>=70){heading='Well done!';msg='Good understanding overall. Look back at any questions you missed to fill the gaps.';}
+  else if(pct>=50){heading='Good effort!';msg='A solid start. It is worth revisiting refraction, reflection, and longitudinal waves.';}
+  else{heading='Keep going!';msg='Review your notes on waves, then give it another try.';}
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const timeStr=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  app.innerHTML = `
+    <div class="print-header">
+      <h2>Unit 2 · Waves: Sound &amp; Light — Quiz Results</h2>
+      <p>Completed: ${dateStr} at ${timeStr} &nbsp;·&nbsp; Score: ${score} / ${questions.length} (${pct}%)</p>
+    </div>
+    <div class="dots">${questions.map((_,i)=>{let c='dot';if(results[i]===true)c+=' correct';else if(results[i]===false)c+=' wrong';return `<div class="${c}"></div>`;}).join('')}</div>
+    <div class="card score-wrap">
+      <div class="score-circle"><span class="score-big">${score}</span><span class="score-total">out of ${questions.length}</span></div>
+      <div class="score-heading">${heading}</div>
+      <div class="score-msg">${msg}</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1.25rem;">Completed ${dateStr} at ${timeStr}</p>
+      <div class="results-list">${questions.map((q,i)=>`<div class="result-item"><span class="result-icon ${results[i]?'c':'w'}">${results[i]?'✓':'✗'}</span><div><div class="result-q">${q.q}</div>${!results[i]?`<div class="result-correct">Correct answer: ${q.opts[q.ans]}</div>`:''}</div></div>`).join('')}</div>
+      <div class="btn-row-score">
+        <button class="btn btn-save" onclick="window.print()">🖨 Save / Print results</button>
+        <button class="btn btn-primary" onclick="restart()">Try again</button>
+      </div>
+    </div>`;
+}
+function restart() { current=0; score=0; answered=[]; results=[]; render(); }
+render();
+</script>
+</body>
+</html>

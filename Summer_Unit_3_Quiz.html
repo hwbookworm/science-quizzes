@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magnetism Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F3EE; --surface: #FFFFFF; --border: #E2DED6; --text: #1A1A18;
+    --muted: #7A7770; --accent: #2563EB; --accent-light: #DBEAFE;
+    --green: #16A34A; --green-light: #DCFCE7; --red: #DC2626; --red-light: #FEE2E2; --radius: 12px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem 4rem; }
+  .container { width: 100%; max-width: 620px; }
+  header { margin-bottom: 2rem; }
+  .tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-light); padding: 4px 10px; border-radius: 99px; margin-bottom: 0.75rem; }
+  header h1 { font-size: 26px; font-weight: 600; line-height: 1.3; color: var(--text); }
+  header p { font-size: 14px; color: var(--muted); margin-top: 0.4rem; }
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .progress-track { flex: 1; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+  .progress-label { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .dots { display: flex; gap: 5px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
+  .dot.correct { background: var(--green); } .dot.wrong { background: var(--red); } .dot.current { background: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; margin-bottom: 1rem; }
+  .q-num { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 0.6rem; }
+  .q-text { font-size: 18px; font-weight: 500; line-height: 1.5; color: var(--text); }
+  .options { display: flex; flex-direction: column; gap: 8px; margin-top: 1.5rem; }
+  .opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; font-size: 15px; color: var(--text); text-align: left; transition: border-color 0.15s, background 0.15s; font-family: 'DM Sans', sans-serif; line-height: 1.4; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-light); }
+  .opt:disabled { cursor: default; }
+  .opt-key { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; min-width: 22px; text-align: center; color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+  .opt.correct { background: var(--green-light); border-color: var(--green); color: #14532D; }
+  .opt.correct .opt-key { background: #BBF7D0; border-color: var(--green); color: #14532D; }
+  .opt.wrong { background: var(--red-light); border-color: var(--red); color: #7F1D1D; }
+  .opt.wrong .opt-key { background: #FECACA; border-color: var(--red); color: #7F1D1D; }
+  .opt.reveal { background: var(--green-light); border-color: var(--green); color: #14532D; opacity: 0.75; }
+  .opt.reveal .opt-key { background: #BBF7D0; border-color: var(--green); color: #14532D; }
+  .feedback { margin-top: 1rem; padding: 12px 14px; border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  .feedback.correct { background: var(--green-light); color: #14532D; border: 1px solid #86EFAC; }
+  .feedback.wrong { background: var(--red-light); color: #7F1D1D; border: 1px solid #FECACA; }
+  .feedback strong { font-weight: 600; }
+  .btn-row { display: flex; justify-content: flex-end; margin-top: 1rem; }
+  .btn { padding: 10px 22px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 15px; cursor: pointer; color: var(--text); transition: background 0.15s; }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #1D4ED8; }
+  .score-wrap { text-align: center; padding: 2rem 1rem; }
+  .score-circle { width: 110px; height: 110px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .score-big { font-size: 32px; font-weight: 600; }
+  .score-total { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .score-heading { font-size: 20px; font-weight: 600; margin-bottom: 0.5rem; }
+  .score-msg { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 1.75rem; }
+  .results-list { text-align: left; margin-bottom: 1.75rem; }
+  .result-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .result-item:last-child { border-bottom: none; }
+  .result-icon { font-size: 14px; font-weight: 700; min-width: 20px; padding-top: 1px; }
+  .result-icon.c { color: var(--green); } .result-icon.w { color: var(--red); }
+  .result-q { color: var(--text); flex: 1; line-height: 1.5; }
+  .result-correct { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .btn-row-score { display: flex; justify-content: center; gap: 10px; margin-top: 0; flex-wrap: wrap; }
+  .btn-save { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-save:hover { background: var(--bg); }
+  .print-header { display: none; }
+  @media print {
+    body { background: #fff; padding: 1rem; }
+    .dots, .progress-row { display: none; }
+    .card { border: none; box-shadow: none; padding: 0; }
+    .btn-row-score { display: none; }
+    .print-header { display: block; margin-bottom: 1.5rem; border-bottom: 2px solid #1A1A18; padding-bottom: 1rem; }
+    .print-header h2 { font-size: 18px; font-weight: 600; }
+    .print-header p { font-size: 13px; color: #555; margin-top: 4px; }
+    .score-circle { border: 2px solid #1A1A18; }
+    .result-item { page-break-inside: avoid; }
+    header { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="tag">Unit 3 · Summer Term</div>
+    <h1>Magnetism</h1>
+    <p>10 questions · KS3 Science</p>
+  </header>
+  <div id="app"></div>
+</div>
+<script>
+const questions = [
+  { q: "Which of these materials is NOT magnetic?", opts: ["Iron", "Steel", "Aluminium foil", "Steel nail"], ans: 2, fb: "Aluminium is not magnetic, even though it is a metal. Only ferromagnetic materials — iron, steel, nickel, and cobalt — are strongly attracted to magnets. This was tested directly in the materials investigation." },
+  { q: "In the compass plotting investigation, which direction did the field lines run outside the magnet?", opts: ["From South pole to North pole", "From North pole to South pole", "Randomly in all directions", "In straight lines parallel to the magnet"], ans: 1, fb: "Magnetic field lines run from North to South outside the magnet (and South to North inside). The compass needle always points in the direction of the field line at that point — which is how you trace the field pattern." },
+  { q: "Where is the magnetic field strongest around a bar magnet?", opts: ["In the middle of the magnet", "Evenly distributed all around the magnet", "At the poles, where field lines are closest together", "Directly above the magnet"], ans: 2, fb: "The magnetic field is strongest at the poles. You can see this in a field line diagram — field lines are closest together near the poles, showing a stronger, denser field. They spread out further from the magnet where the field is weaker." },
+  { q: "What is the key difference between a permanent magnet and an electromagnet?", opts: ["Permanent magnets are stronger than electromagnets", "An electromagnet is only magnetic when current flows through it; a permanent magnet is always magnetic", "Electromagnets only attract iron; permanent magnets attract all metals", "Permanent magnets require a power source; electromagnets do not"], ans: 1, fb: "A permanent magnet is always magnetic. An electromagnet is only magnetic when an electric current flows through its coil. This switchable property is what makes electromagnets so useful — they can pick up or release objects on demand." },
+  { q: "In the electromagnet investigation, what happened as you increased the number of coils?", opts: ["The electromagnet got weaker because the wire got longer", "The electromagnet got stronger and lifted more paper clips", "The number of coils had no effect on strength", "The electromagnet got stronger but only up to 20 coils"], ans: 1, fb: "Adding more coils increases the strength of the magnetic field — each coil adds its own magnetic field to those around it. The investigation showed a clear pattern: more coils = more paper clips lifted on average." },
+  { q: "Why is an electromagnet more useful than a permanent magnet in a scrapyard crane?", opts: ["Electromagnets are cheaper to make than permanent magnets", "An electromagnet can be switched off to release the metal it has picked up", "Permanent magnets are too heavy to use in cranes", "Electromagnets attract all metals, not just iron and steel"], ans: 1, fb: "A scrapyard crane needs to pick up and release car bodies on command. An electromagnet can be switched on to attract and off to release — a permanent magnet would hold on permanently and never let go." },
+  { q: "What do magnetic field lines represent?", opts: ["The path electricity travels through the magnet", "The direction and relative strength of the magnetic force in the space around a magnet", "The temperature distribution around the magnet", "The path taken by iron filings if they could move freely"], ans: 1, fb: "Field lines show both the direction of the magnetic force (from N to S outside the magnet) and the relative strength (closer lines = stronger field). They are a model for visualising a force that is invisible — the compass traces them by following the force direction." },
+  { q: "Can magnetic field lines cross each other?", opts: ["Yes — they cross at the poles where the field is strongest", "Yes — they cross when two magnets are placed near each other", "No — field lines never cross", "Only when unlike poles face each other"], ans: 2, fb: "Magnetic field lines never cross. If they did, it would mean the magnetic force points in two directions at once at the same point — which is impossible. This is one of the rules for drawing field line diagrams correctly." },
+  { q: "Three things that increase the strength of an electromagnet are: more coils, more current, and what else?", opts: ["A longer wire", "An iron core", "A stronger battery voltage", "A thicker wire"], ans: 1, fb: "Adding an iron core (placing an iron nail or bolt inside the coil) significantly strengthens the electromagnet. Iron is a ferromagnetic material — it becomes temporarily magnetised by the coil's field, amplifying it. An air-core solenoid is much weaker." },
+  { q: "Why is a plotting compass useful for mapping a magnetic field, but a steel ruler is not?", opts: ["A plotting compass is smaller and easier to use in tight spaces", "A plotting compass contains a tiny magnet that aligns with the field direction; a steel ruler has no way of detecting field direction", "A steel ruler would be attracted to the magnet and become stuck", "A plotting compass works at greater distances than a steel ruler"], ans: 1, fb: "A plotting compass contains a small permanent magnet (the needle) that aligns itself with the magnetic field at whatever point it is placed. This lets you trace the direction of field lines step by step. A steel ruler has no mechanism for detecting direction." }
+];
+let current = 0, score = 0, answered = [], results = [];
+const keys = ['A','B','C','D'];
+const app = document.getElementById('app');
+function render() {
+  if (current >= questions.length) { renderScore(); return; }
+  const q = questions[current];
+  const done = answered[current] !== undefined;
+  const pct = Math.round((current / questions.length) * 100);
+  app.innerHTML = `
+    <div class="dots">${questions.map((_,i) => { let c='dot'; if(i===current)c+=' current'; else if(results[i]===true)c+=' correct'; else if(results[i]===false)c+=' wrong'; return `<div class="${c}"></div>`; }).join('')}</div>
+    <div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-label">${current+1} / ${questions.length}</span></div>
+    <div class="card">
+      <div class="q-num">Question ${current+1}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${q.opts.map((opt,i) => { let cls='opt'; if(done){if(i===q.ans&&i===answered[current])cls+=' correct'; else if(i===q.ans)cls+=' reveal'; else if(i===answered[current])cls+=' wrong';} return `<button class="${cls}" ${done?'disabled':''} onclick="choose(${i})"><span class="opt-key">${keys[i]}</span>${opt}</button>`; }).join('')}</div>
+      ${done?`<div class="feedback ${results[current]?'correct':'wrong'}"><strong>${results[current]?'✓ Correct!':'✗ Not quite.'}</strong> ${q.fb}</div>`:''}
+    </div>
+    ${done?`<div class="btn-row"><button class="btn btn-primary" onclick="next()">${current<questions.length-1?'Next question →':'See my results →'}</button></div>`:''}`;
+}
+function choose(i) { if(answered[current]!==undefined)return; answered[current]=i; results[current]=(i===questions[current].ans); if(results[current])score++; render(); }
+function next() { current++; render(); }
+function renderScore() {
+  const pct=Math.round((score/questions.length)*100);
+  let heading,msg;
+  if(pct>=90){heading='Outstanding!';msg='You have a strong grasp of magnetism. Excellent work!';}
+  else if(pct>=70){heading='Well done!';msg='Good understanding overall. Look back at any questions you missed to fill the gaps.';}
+  else if(pct>=50){heading='Good effort!';msg='A solid start. It is worth revisiting field lines, electromagnets, and magnetic materials.';}
+  else{heading='Keep going!';msg='Review your notes on magnetism, then give it another try.';}
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const timeStr=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  app.innerHTML = `
+    <div class="print-header">
+      <h2>Unit 3 · Magnetism — Quiz Results</h2>
+      <p>Completed: ${dateStr} at ${timeStr} &nbsp;·&nbsp; Score: ${score} / ${questions.length} (${pct}%)</p>
+    </div>
+    <div class="dots">${questions.map((_,i)=>{let c='dot';if(results[i]===true)c+=' correct';else if(results[i]===false)c+=' wrong';return `<div class="${c}"></div>`;}).join('')}</div>
+    <div class="card score-wrap">
+      <div class="score-circle"><span class="score-big">${score}</span><span class="score-total">out of ${questions.length}</span></div>
+      <div class="score-heading">${heading}</div>
+      <div class="score-msg">${msg}</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1.25rem;">Completed ${dateStr} at ${timeStr}</p>
+      <div class="results-list">${questions.map((q,i)=>`<div class="result-item"><span class="result-icon ${results[i]?'c':'w'}">${results[i]?'✓':'✗'}</span><div><div class="result-q">${q.q}</div>${!results[i]?`<div class="result-correct">Correct answer: ${q.opts[q.ans]}</div>`:''}</div></div>`).join('')}</div>
+      <div class="btn-row-score">
+        <button class="btn btn-save" onclick="window.print()">🖨 Save / Print results</button>
+        <button class="btn btn-primary" onclick="restart()">Try again</button>
+      </div>
+    </div>`;
+}
+function restart() { current=0; score=0; answered=[]; results=[]; render(); }
+render();
+</script>
+</body>
+</html>
