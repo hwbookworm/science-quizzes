@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cells & Organisation Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F3EE; --surface: #FFFFFF; --border: #E2DED6; --text: #1A1A18;
+    --muted: #7A7770; --accent: #2563EB; --accent-light: #DBEAFE;
+    --green: #16A34A; --green-light: #DCFCE7; --red: #DC2626; --red-light: #FEE2E2; --radius: 12px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem 4rem; }
+  .container { width: 100%; max-width: 620px; }
+  header { margin-bottom: 2rem; }
+  .tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-light); padding: 4px 10px; border-radius: 99px; margin-bottom: 0.75rem; }
+  header h1 { font-size: 26px; font-weight: 600; line-height: 1.3; color: var(--text); }
+  header p { font-size: 14px; color: var(--muted); margin-top: 0.4rem; }
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .progress-track { flex: 1; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+  .progress-label { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .dots { display: flex; gap: 5px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
+  .dot.correct { background: var(--green); } .dot.wrong { background: var(--red); } .dot.current { background: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; margin-bottom: 1rem; }
+  .q-num { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 0.6rem; }
+  .q-text { font-size: 18px; font-weight: 500; line-height: 1.5; color: var(--text); }
+  .options { display: flex; flex-direction: column; gap: 8px; margin-top: 1.5rem; }
+  .opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; font-size: 15px; color: var(--text); text-align: left; transition: border-color 0.15s, background 0.15s; font-family: 'DM Sans', sans-serif; line-height: 1.4; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-light); }
+  .opt:disabled { cursor: default; }
+  .opt-key { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; min-width: 22px; text-align: center; color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+  .opt.correct { background: var(--green-light); border-color: var(--green); color: #14532D; }
+  .opt.correct .opt-key { background: #BBF7D0; border-color: var(--green); color: #14532D; }
+  .opt.wrong { background: var(--red-light); border-color: var(--red); color: #7F1D1D; }
+  .opt.wrong .opt-key { background: #FECACA; border-color: var(--red); color: #7F1D1D; }
+  .opt.reveal { background: var(--green-light); border-color: var(--green); color: #14532D; opacity: 0.75; }
+  .opt.reveal .opt-key { background: #BBF7D0; border-color: var(--green); color: #14532D; }
+  .feedback { margin-top: 1rem; padding: 12px 14px; border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  .feedback.correct { background: var(--green-light); color: #14532D; border: 1px solid #86EFAC; }
+  .feedback.wrong { background: var(--red-light); color: #7F1D1D; border: 1px solid #FECACA; }
+  .feedback strong { font-weight: 600; }
+  .btn-row { display: flex; justify-content: flex-end; margin-top: 1rem; }
+  .btn { padding: 10px 22px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 15px; cursor: pointer; color: var(--text); transition: background 0.15s; }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #1D4ED8; }
+  .score-wrap { text-align: center; padding: 2rem 1rem; }
+  .score-circle { width: 110px; height: 110px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .score-big { font-size: 32px; font-weight: 600; }
+  .score-total { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .score-heading { font-size: 20px; font-weight: 600; margin-bottom: 0.5rem; }
+  .score-msg { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 1.75rem; }
+  .results-list { text-align: left; margin-bottom: 1.75rem; }
+  .result-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .result-item:last-child { border-bottom: none; }
+  .result-icon { font-size: 14px; font-weight: 700; min-width: 20px; padding-top: 1px; }
+  .result-icon.c { color: var(--green); } .result-icon.w { color: var(--red); }
+  .result-q { color: var(--text); flex: 1; line-height: 1.5; }
+  .result-correct { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .btn-row-score { display: flex; justify-content: center; gap: 10px; margin-top: 0; flex-wrap: wrap; }
+  .btn-save { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-save:hover { background: var(--bg); }
+  .print-header { display: none; }
+  @media print {
+    body { background: #fff; padding: 1rem; }
+    .dots, .progress-row { display: none; }
+    .card { border: none; box-shadow: none; padding: 0; }
+    .btn-row-score { display: none; }
+    .print-header { display: block; margin-bottom: 1.5rem; border-bottom: 2px solid #1A1A18; padding-bottom: 1rem; }
+    .print-header h2 { font-size: 18px; font-weight: 600; }
+    .print-header p { font-size: 13px; color: #555; margin-top: 4px; }
+    .score-circle { border: 2px solid #1A1A18; }
+    .result-item { page-break-inside: avoid; }
+    header { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="tag">Unit 1 · Spring Term</div>
+    <h1>Cells &amp; Organisation</h1>
+    <p>10 questions · KS3 Science</p>
+  </header>
+  <div id="app"></div>
+</div>
+<script>
+const questions = [
+  { q: "Which structure is found in plant cells but NOT in animal cells?", opts: ["Cell membrane", "Nucleus", "Cell wall", "Cytoplasm"], ans: 2, fb: "Plant cells have a cell wall (made of cellulose), a large central vacuole, and chloroplasts — none of which are found in animal cells. The cell membrane, nucleus, cytoplasm and mitochondria are shared by both." },
+  { q: "What is the correct order of organisation from smallest to largest?", opts: ["Organ → tissue → cell → organ system", "Cell → tissue → organ → organ system", "Tissue → cell → organ → organ system", "Organ system → organ → cell → tissue"], ans: 1, fb: "The hierarchy is: cell → tissue → organ → organ system → organism. Each level is built from the one below it — tissues are groups of similar cells, organs are groups of tissues, and organ systems are groups of organs working together." },
+  { q: "What is diffusion?", opts: ["The movement of particles from low concentration to high concentration", "The movement of particles from high concentration to low concentration", "The movement of water through a membrane only", "The breakdown of molecules by enzymes"], ans: 1, fb: "Diffusion is the movement of particles from an area of high concentration to an area of low concentration — down the concentration gradient. It requires no energy. Oxygen diffuses into cells and carbon dioxide diffuses out this way." },
+  { q: "In the onion cell microscopy investigation, why couldn't you see chloroplasts?", opts: ["The microscope was not powerful enough", "Onion bulb cells grow underground without light, so they have no chloroplasts", "Chloroplasts are too small to see with any microscope", "The iodine stain blocked the chloroplasts"], ans: 1, fb: "Onion bulb cells grow underground and are never exposed to light, so they have no need for chloroplasts and don't develop them. This is why the cells appeared colourless before staining — no green chlorophyll." },
+  { q: "What is the word equation for aerobic respiration?", opts: ["Carbon dioxide + water → glucose + oxygen + energy", "Glucose + oxygen → carbon dioxide + water + energy", "Glucose + carbon dioxide → oxygen + water + energy", "Oxygen + water → glucose + carbon dioxide + energy"], ans: 1, fb: "Aerobic respiration: glucose + oxygen → carbon dioxide + water + energy. This happens in the mitochondria of every cell. It is the reverse of photosynthesis." },
+  { q: "Where in the cell does aerobic respiration take place?", opts: ["Nucleus", "Cell membrane", "Chloroplasts", "Mitochondria"], ans: 3, fb: "Aerobic respiration takes place in the mitochondria. Cells with high energy demands (like muscle cells) have many mitochondria." },
+  { q: "In the lung model, pulling the diaphragm balloon down caused the lung balloons to inflate. Why?", opts: ["Pulling the diaphragm increases pressure inside the bottle, pushing air in", "Pulling the diaphragm increases the volume inside the bottle, lowering pressure so air flows in", "The diaphragm directly pumps air into the lungs", "Pulling the diaphragm stretches the lung balloons open"], ans: 1, fb: "Pulling the diaphragm down increases the volume of the chest cavity. Greater volume means lower pressure. Because the pressure inside is now lower than outside, air flows in down the pressure gradient — inflating the lungs." },
+  { q: "Which adaptation of the alveoli makes them efficient for gas exchange?", opts: ["They are thick-walled to withstand pressure", "They have a small surface area to reduce exposure", "They have a large surface area, thin walls, and a rich blood supply", "They are filled with fluid to dissolve gases"], ans: 2, fb: "Alveoli are adapted for gas exchange with: a large total surface area (~70m² in adults), walls one cell thick (short diffusion distance), a moist lining, and a rich blood supply. All four features maximise the rate of diffusion." },
+  { q: "A red blood cell has no nucleus. Why is this an advantage?", opts: ["It makes the cell more rigid and stronger", "It leaves more space for haemoglobin, allowing it to carry more oxygen", "It allows the cell to divide more quickly", "It reduces the energy the cell needs to survive"], ans: 1, fb: "Red blood cells have no nucleus, which leaves more space for haemoglobin — the protein that carries oxygen. They also have a biconcave disc shape to increase surface area for gas exchange." },
+  { q: "In the diffusion demonstration, why did food colouring spread faster in hot water than cold water?", opts: ["Hot water is less dense so the dye floats to the top", "Higher temperature means particles move faster, so diffusion happens more quickly", "The dye dissolves better in hot water", "Hot water has more water molecules so there is more space for the dye"], ans: 1, fb: "Temperature is a measure of the average kinetic energy of particles. In hot water, particles move faster — so the dye particles spread out more quickly. This is why diffusion rates increase with temperature." }
+];
+let current = 0, score = 0, answered = [], results = [];
+const keys = ['A','B','C','D'];
+const app = document.getElementById('app');
+function render() {
+  if (current >= questions.length) { renderScore(); return; }
+  const q = questions[current];
+  const done = answered[current] !== undefined;
+  const pct = Math.round((current / questions.length) * 100);
+  app.innerHTML = `
+    <div class="dots">${questions.map((_,i) => { let c='dot'; if(i===current)c+=' current'; else if(results[i]===true)c+=' correct'; else if(results[i]===false)c+=' wrong'; return `<div class="${c}"></div>`; }).join('')}</div>
+    <div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-label">${current+1} / ${questions.length}</span></div>
+    <div class="card">
+      <div class="q-num">Question ${current+1}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${q.opts.map((opt,i) => { let cls='opt'; if(done){if(i===q.ans&&i===answered[current])cls+=' correct'; else if(i===q.ans)cls+=' reveal'; else if(i===answered[current])cls+=' wrong';} return `<button class="${cls}" ${done?'disabled':''} onclick="choose(${i})"><span class="opt-key">${keys[i]}</span>${opt}</button>`; }).join('')}</div>
+      ${done?`<div class="feedback ${results[current]?'correct':'wrong'}"><strong>${results[current]?'✓ Correct!':'✗ Not quite.'}</strong> ${q.fb}</div>`:''}
+    </div>
+    ${done?`<div class="btn-row"><button class="btn btn-primary" onclick="next()">${current<questions.length-1?'Next question →':'See my results →'}</button></div>`:''}`;
+}
+function choose(i) { if(answered[current]!==undefined)return; answered[current]=i; results[current]=(i===questions[current].ans); if(results[current])score++; render(); }
+function next() { current++; render(); }
+function renderScore() {
+  const pct=Math.round((score/questions.length)*100);
+  let heading,msg;
+  if(pct>=90){heading='Outstanding!';msg='You have a strong grasp of cells and organisation. Excellent preparation for the term ahead.';}
+  else if(pct>=70){heading='Well done!';msg='Good understanding overall. Look back at any questions you missed to fill the gaps.';}
+  else if(pct>=50){heading='Good effort!';msg='A solid start. It is worth revisiting cell structure, diffusion, and the organisation hierarchy.';}
+  else{heading='Keep going!';msg='Review your notes on cells and organisation, then give it another try.';}
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const timeStr=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  app.innerHTML = `
+    <div class="print-header">
+      <h2>Unit 1 · Cells &amp; Organisation — Quiz Results</h2>
+      <p>Completed: ${dateStr} at ${timeStr} &nbsp;·&nbsp; Score: ${score} / ${questions.length} (${pct}%)</p>
+    </div>
+    <div class="dots">${questions.map((_,i)=>{let c='dot';if(results[i]===true)c+=' correct';else if(results[i]===false)c+=' wrong';return `<div class="${c}"></div>`;}).join('')}</div>
+    <div class="card score-wrap">
+      <div class="score-circle"><span class="score-big">${score}</span><span class="score-total">out of ${questions.length}</span></div>
+      <div class="score-heading">${heading}</div>
+      <div class="score-msg">${msg}</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:1.25rem;">Completed ${dateStr} at ${timeStr}</p>
+      <div class="results-list">${questions.map((q,i)=>`<div class="result-item"><span class="result-icon ${results[i]?'c':'w'}">${results[i]?'✓':'✗'}</span><div><div class="result-q">${q.q}</div>${!results[i]?`<div class="result-correct">Correct answer: ${q.opts[q.ans]}</div>`:''}</div></div>`).join('')}</div>
+      <div class="btn-row-score">
+        <button class="btn btn-save" onclick="window.print()">🖨 Save / Print results</button>
+        <button class="btn btn-primary" onclick="restart()">Try again</button>
+      </div>
+    </div>`;
+}
+function restart() { current=0; score=0; answered=[]; results=[]; render(); }
+render();
+</script>
+</body>
+</html>
