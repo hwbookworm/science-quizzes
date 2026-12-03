@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemistry Unit Review</title>
+<style>
+  :root {
+    --navy: #1f2a44;
+    --rust: #c4622d;
+    --cream: #fbf6ec;
+    --line: #d9dde5;
+    --grey: #5b6476;
+    --good: #2e7d4f;
+    --good-bg: #e6f4ec;
+    --bad: #b3261e;
+    --bad-bg: #fbe9e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1b1f29;
+    background: #f4f5f8;
+    line-height: 1.5;
+  }
+  main { max-width: 780px; margin: 0 auto; padding: 28px 18px 60px; }
+  .kicker { color: var(--rust); font-weight: 700; letter-spacing: .08em; font-size: .8rem; text-transform: uppercase; }
+  h1 { color: var(--navy); margin: 4px 0 4px; font-size: 2rem; }
+  .sub { color: var(--grey); margin: 0 0 20px; }
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .card h2 { color: var(--navy); font-size: 1.2rem; margin: 0 0 6px; }
+  .card h3 { color: var(--navy); font-size: 1rem; margin: 18px 0 8px; }
+  .qnum { color: var(--rust); margin-right: 6px; }
+  .hint { color: var(--grey); font-size: .92rem; margin: 0 0 12px; }
+
+  details.vocab { background: var(--cream); border: 1px solid #e8dcc3; }
+  details.vocab summary { cursor: pointer; font-weight: 700; color: var(--navy); font-size: 1.1rem; }
+  dl { margin: 14px 0 0; display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; }
+  dt { font-weight: 700; color: var(--navy); }
+  dd { margin: 0; }
+  @media (max-width: 560px) { dl { grid-template-columns: 1fr; } dd { margin-bottom: 8px; } }
+
+  .options { display: grid; gap: 8px; }
+  .opt {
+    text-align: left;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    padding: 10px 14px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--navy); }
+  .opt:disabled { cursor: default; }
+  .opt.right { background: var(--good-bg); border-color: var(--good); }
+  .opt.wrong { background: var(--bad-bg); border-color: var(--bad); }
+  .feedback { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: .95rem; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: var(--good-bg); color: #1d4d31; }
+  .feedback.bad { background: var(--bad-bg); color: #6d1712; }
+
+  .sort-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #eef0f4;
+  }
+  .sort-row:last-child { border-bottom: none; }
+  .sort-row .item { font-weight: 600; }
+  .sort-row .opt { padding: 6px 12px; font-size: .9rem; }
+  .sort-row .why { grid-column: 1 / -1; font-size: .88rem; color: var(--grey); display: none; }
+  .sort-row .why.show { display: block; }
+
+  input[type=text], textarea {
+    width: 100%;
+    font: inherit;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    background: #fff;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--navy); }
+  .five { display: grid; gap: 8px; }
+  .five label { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 8px; font-weight: 700; color: var(--navy); }
+  .ev-row { display: grid; grid-template-columns: 140px 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
+  .ev-row span { font-weight: 700; color: var(--navy); padding-top: 9px; }
+  @media (max-width: 560px) { .ev-row { grid-template-columns: 1fr; } .ev-row span { padding-top: 0; } }
+
+  .btn {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 18px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .btn.alt { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .reveal { display: none; margin-top: 14px; background: var(--cream); border: 1px solid #e8dcc3; border-radius: 9px; padding: 12px 16px; }
+  .reveal.show { display: block; }
+  .reveal label { display: block; padding: 4px 0; }
+  .starter { font-size: .9rem; color: var(--grey); background: #f6f7fa; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+
+  #summary { display: none; border: 2px solid var(--navy); }
+  #summary.show { display: block; }
+  .score { font-size: 1.4rem; font-weight: 800; color: var(--navy); }
+  pre#answers {
+    white-space: pre-wrap;
+    background: #f6f7fa;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: .93rem;
+  }
+  @media print {
+    body { background: #fff; }
+    .btn, details.vocab { display: none !important; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Science · Chemistry</div>
+  <h1>Chemistry Unit Review</h1>
+  <p class="sub">About 20 minutes. Some questions mark themselves. For the others, type your answer and Maman will look at it with you.</p>
+
+
+  <!-- Warm-up -->
+  <section class="card">
+    <h2><span class="qnum">Warm-up</span>Solute, solvent, solution</h2>
+    <p class="hint">You stir a spoonful of salt into a glass of water until it disappears.</p>
+
+    <h3>Which one is the solute?</h3>
+    <div class="options mc" data-explain="The salt is the solute because it is the substance that dissolves.">
+      <button class="opt">The water</button>
+      <button class="opt" data-correct>The salt</button>
+      <button class="opt">The salt water</button>
+    </div>
+    <div class="feedback"></div>
+
+    <h3>Which one is the solvent?</h3>
+    <div class="options mc" data-explain="The water is the solvent because the salt dissolves in it.">
+      <button class="opt" data-correct>The water</button>
+      <button class="opt">The salt</button>
+      <button class="opt">The salt water</button>
+    </div>
+    <div class="feedback"></div>
+
+    <h3>Which one is the solution?</h3>
+    <div class="options mc" data-explain="Salt water is the solution, the mixture made when the solute dissolves in the solvent.">
+      <button class="opt">The water</button>
+      <button class="opt">The salt</button>
+      <button class="opt" data-correct>The salt water</button>
+    </div>
+    <div class="feedback"></div>
+  </section>
+
+  <!-- Q1 -->
+  <section class="card">
+    <h2><span class="qnum">1</span>The five signs</h2>
+    <p class="hint">Without looking, type the five signs of a chemical reaction. Then press the button to check.</p>
+    <div class="five">
+      <label>1 <input type="text" class="sign"></label>
+      <label>2 <input type="text" class="sign"></label>
+      <label>3 <input type="text" class="sign"></label>
+      <label>4 <input type="text" class="sign"></label>
+      <label>5 <input type="text" class="sign"></label>
+    </div>
+    <button class="btn" id="checkSigns">Check my list</button>
+    <div class="reveal" id="signsReveal">
+      <p style="margin-top:0"><strong>Tick each one you had.</strong> Your words don’t need to match exactly.</p>
+      <label><input type="checkbox" class="signTick"> A change of colour</label>
+      <label><input type="checkbox" class="signTick"> A gas is given off (bubbles or fizzing)</label>
+      <label><input type="checkbox" class="signTick"> A change in temperature (it gets hotter or colder)</label>
+      <label><input type="checkbox" class="signTick"> Light is given off</label>
+      <label><input type="checkbox" class="signTick"> A precipitate forms</label>
+      <p class="hint" style="margin:8px 0 0">Some lists include a new smell. If you wrote that instead of one of these, count it.</p>
+    </div>
+  </section>
+
+  <!-- Q2 -->
+  <section class="card">
+    <h2><span class="qnum">2</span>Chemical or physical change?</h2>
+    <p class="hint">Pick one for each.</p>
+    <div id="sort"></div>
+  </section>
+
+  <!-- Q3 -->
+  <section class="card">
+    <h2><span class="qnum">3</span>Combustion</h2>
+
+    <h3>What three things does combustion need?</h3>
+    <div class="options mc" data-explain="Combustion needs fuel, oxygen and heat. This is the fire triangle. Take away any one and the fire goes out.">
+      <button class="opt">Fuel, carbon dioxide and heat</button>
+      <button class="opt" data-correct>Fuel, oxygen and heat</button>
+      <button class="opt">Fuel, oxygen and water</button>
+      <button class="opt">Oxygen, heat and light</button>
+    </div>
+    <div class="feedback"></div>
+
+    <h3>Why does iron wool burn when a metal spoon doesn’t?</h3>
+    <div class="options mc" data-explain="Iron wool is made of very thin strands, so lots of iron touches the oxygen in the air and each strand heats up fast. A solid spoon has far less surface touching the air, and it carries heat away so it never gets hot enough to burn.">
+      <button class="opt">The spoon is made of a metal that can never burn.</button>
+      <button class="opt">Iron wool has fuel added to it in the factory.</button>
+      <button class="opt" data-correct>The thin strands give a huge surface touching oxygen and heat up quickly.</button>
+      <button class="opt">The spoon is too heavy for the flame to lift.</button>
+    </div>
+    <div class="feedback"></div>
+  </section>
+
+  <!-- Q4 -->
+  <section class="card">
+    <h2><span class="qnum">4</span>Precipitation</h2>
+
+    <h3>What is a precipitate?</h3>
+    <div class="options mc" data-explain="A precipitate is an insoluble solid that forms when two solutions react. It often makes the liquid go cloudy.">
+      <button class="opt">The bubbles of gas that appear in a reaction</button>
+      <button class="opt">A solid that dissolves completely in water</button>
+      <button class="opt" data-correct>An insoluble solid that forms when two solutions react</button>
+      <button class="opt">Water droplets that form on a cold surface</button>
+    </div>
+    <div class="feedback"></div>
+
+    <h3>Give one example of a precipitate you have seen.</h3>
+    <p class="hint">Say what you mixed and what you saw.</p>
+    <textarea id="precipExample"></textarea>
+  </section>
+
+  <!-- Q5 -->
+  <section class="card">
+    <h2><span class="qnum">5</span>Synthesis question</h2>
+    <p class="hint">Across the three experiments, what evidence told you a chemical reaction was happening? For each one, say what you saw and which sign of a reaction it was.</p>
+    <div class="ev-row"><span>Cyanotypes</span><textarea class="ev" data-label="Cyanotypes"></textarea></div>
+    <div class="ev-row"><span>Burning</span><textarea class="ev" data-label="Burning"></textarea></div>
+    <div class="ev-row"><span>Artificial sea</span><textarea class="ev" data-label="Artificial sea"></textarea></div>
+
+    <h3>Pick the one that surprised you most and explain why.</h3>
+    <div class="starter">To go further, say what you expected to happen, what actually happened, and what that tells you about the substances.</div>
+    <textarea id="surprise" style="min-height:120px"></textarea>
+  </section>
+
+  <button class="btn" id="finish">I’ve finished</button>
+
+  <section class="card" id="summary">
+    <h2>Your results</h2>
+    <p class="score" id="scoreLine"></p>
+    <p class="hint" id="signsLine"></p>
+    <p>Show Maman your written answers below.</p>
+    <pre id="answers"></pre>
+    <button class="btn alt" id="copy">Copy my answers</button>
+    <button class="btn alt" id="print">Print</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  // Q2 sorting data
+  var items = [
+    ["Ice melting", "P", "No new substance. It is still water and can freeze again."],
+    ["Paper burning", "C", "New substances (ash, smoke, gases) are made, with heat and light."],
+    ["Sugar dissolving", "P", "The sugar is still there. Evaporate the water and you get it back."],
+    ["Iron rusting", "C", "Iron reacts with oxygen and water to make a new substance, rust."],
+    ["Water boiling", "P", "Steam is still water, just in a different state."],
+    ["Cyanotype paper turning blue", "C", "Light makes the chemicals react to form a new blue substance."],
+    ["Bread baking", "C", "Heat makes new substances. You can’t turn bread back into dough."],
+    ["Breaking a glass", "P", "The pieces are still glass. Only the shape has changed."]
+  ];
+  var sortBox = document.getElementById("sort");
+  items.forEach(function (it) {
+    var row = document.createElement("div");
+    row.className = "sort-row";
+    row.innerHTML =
+      '<div class="item">' + it[0] + '</div>' +
+      '<button class="opt" data-v="C">Chemical</button>' +
+      '<button class="opt" data-v="P">Physical</button>' +
+      '<div class="why"></div>';
+    var btns = row.querySelectorAll(".opt");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var right = b.dataset.v === it[1];
+        btns.forEach(function (x) {
+          x.disabled = true;
+          if (x.dataset.v === it[1]) x.classList.add("right");
+        });
+        if (!right) b.classList.add("wrong");
+        var why = row.querySelector(".why");
+        why.textContent = (right ? "Correct. " : "Not quite. ") + it[2];
+        why.classList.add("show");
+        row.dataset.done = right ? "1" : "0";
+      });
+    });
+    sortBox.appendChild(row);
+  });
+
+  // Multiple choice
+  document.querySelectorAll(".mc").forEach(function (group) {
+    var btns = group.querySelectorAll(".opt");
+    var fb = group.nextElementSibling;
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var right = b.hasAttribute("data-correct");
+        btns.forEach(function (x) {
+          x.disabled = true;
+          if (x.hasAttribute("data-correct")) x.classList.add("right");
+        });
+        if (!right) b.classList.add("wrong");
+        fb.textContent = (right ? "Correct. " : "Not quite. ") + group.dataset.explain;
+        fb.className = "feedback show " + (right ? "good" : "bad");
+        group.dataset.done = right ? "1" : "0";
+      });
+    });
+  });
+
+  // Q1 reveal
+  document.getElementById("checkSigns").addEventListener("click", function () {
+    document.querySelectorAll(".sign").forEach(function (i) { i.readOnly = true; });
+    document.getElementById("signsReveal").classList.add("show");
+    this.disabled = true;
+  });
+
+  // Finish
+  document.getElementById("finish").addEventListener("click", function () {
+    var groups = document.querySelectorAll(".mc, .sort-row");
+    var total = groups.length, right = 0, unanswered = 0;
+    groups.forEach(function (g) {
+      if (g.dataset.done === "1") right++;
+      if (g.dataset.done === undefined) unanswered++;
+    });
+    var line = "You scored " + right + " out of " + total + " on the questions that mark themselves.";
+    if (unanswered) line += " (" + unanswered + " not answered.)";
+    document.getElementById("scoreLine").textContent = line;
+
+    var ticks = document.querySelectorAll(".signTick:checked").length;
+    var revealed = document.getElementById("signsReveal").classList.contains("show");
+    document.getElementById("signsLine").textContent = revealed
+      ? "The five signs, marked by you: " + ticks + " out of 5."
+      : "You haven’t checked your five signs yet. Go back to question 1 and press the button.";
+
+    var out = [];
+    out.push("CHEMISTRY UNIT REVIEW");
+    out.push("");
+    out.push("1. The five signs (my list)");
+    document.querySelectorAll(".sign").forEach(function (i, n) {
+      out.push("   " + (n + 1) + ". " + (i.value.trim() || "(blank)"));
+    });
+    out.push("");
+    out.push("4. An example of a precipitate I have seen");
+    out.push("   " + (document.getElementById("precipExample").value.trim() || "(blank)"));
+    out.push("");
+    out.push("5. Evidence of a chemical reaction");
+    document.querySelectorAll(".ev").forEach(function (t) {
+      out.push("   " + t.dataset.label + ". " + (t.value.trim() || "(blank)"));
+    });
+    out.push("");
+    out.push("   The one that surprised me most, and why");
+    out.push("   " + (document.getElementById("surprise").value.trim() || "(blank)"));
+    out.push("");
+    out.push(line);
+    if (revealed) out.push("Five signs, self-marked: " + ticks + " out of 5.");
+
+    document.getElementById("answers").textContent = out.join("\n");
+    var s = document.getElementById("summary");
+    s.classList.add("show");
+    s.scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var txt = document.getElementById("answers").textContent;
+    var btn = this;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(function () { btn.textContent = "Copied"; });
+    }
+  });
+  document.getElementById("print").addEventListener("click", function () { window.print(); });
+})();
+</script>
+</body>
+</html>
