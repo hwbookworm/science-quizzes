@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autumn Term Review Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F3EE; --surface: #FFFFFF; --border: #E2DED6; --text: #1A1A18;
+    --muted: #7A7770; --accent: #2563EB; --accent-light: #DBEAFE;
+    --green: #16A34A; --green-light: #DCFCE7; --red: #DC2626; --red-light: #FEE2E2; --radius: 12px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem 4rem; }
+  .container { width: 100%; max-width: 620px; }
+  header { margin-bottom: 2rem; }
+  .tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-light); padding: 4px 10px; border-radius: 99px; margin-bottom: 0.75rem; }
+  header h1 { font-size: 26px; font-weight: 600; line-height: 1.3; color: var(--text); }
+  header p { font-size: 14px; color: var(--muted); margin-top: 0.4rem; }
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .progress-track { flex: 1; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+  .progress-label { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .dots { display: flex; gap: 5px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
+  .dot.correct { background: var(--green); } .dot.wrong { background: var(--red); } .dot.current { background: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; margin-bottom: 1rem; }
+  .q-num { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); margin-bottom: 0.6rem; }
+  .q-text { font-size: 18px; font-weight: 500; line-height: 1.5; color: var(--text); }
+  .options { display: flex; flex-direction: column; gap: 8px; margin-top: 1.5rem; }
+  .opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; font-size: 15px; color: var(--text); text-align: left; transition: border-color 0.15s, background 0.15s; font-family: 'DM Sans', sans-serif; line-height: 1.4; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-light); }
+  .opt:disabled { cursor: default; }
+  .opt-key { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; min-width: 22px; text-align: center; color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+  .opt.correct { background: var(--green-light); border-color: var(--green); color: #14532D; }
+  .opt.correct .opt-key { background: #BBF7D0; border-color: var(--green); color: #14532D; }
+  .opt.wrong { background: var(--red-light); border-color: var(--red); color: #7F1D1D; }
+  .opt.wrong .opt-key { background: #FECACA; border-color: var(--red); color: #7F1D1D; }
+  .opt.reveal { background: var(--green-light); border-color: var(--green); color: #14532D; opacity: 0.75; }
+  .opt.reveal .opt-key { background: #BBF7D0; border-color: var(--green); color: #14532D; }
+  .feedback { margin-top: 1rem; padding: 12px 14px; border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  .feedback.correct { background: var(--green-light); color: #14532D; border: 1px solid #86EFAC; }
+  .feedback.wrong { background: var(--red-light); color: #7F1D1D; border: 1px solid #FECACA; }
+  .feedback strong { font-weight: 600; }
+  .btn-row { display: flex; justify-content: flex-end; margin-top: 1rem; }
+  .btn { padding: 10px 22px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 15px; cursor: pointer; color: var(--text); transition: background 0.15s; }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #1D4ED8; }
+  .score-wrap { text-align: center; padding: 2rem 1rem; }
+  .score-circle { width: 110px; height: 110px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .score-big { font-size: 32px; font-weight: 600; }
+  .score-total { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .score-heading { font-size: 20px; font-weight: 600; margin-bottom: 0.5rem; }
+  .score-msg { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 1.75rem; }
+  .results-list { text-align: left; margin-bottom: 1.75rem; }
+  .result-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .result-item:last-child { border-bottom: none; }
+  .result-icon { font-size: 14px; font-weight: 700; min-width: 20px; padding-top: 1px; }
+  .result-icon.c { color: var(--green); } .result-icon.w { color: var(--red); }
+  .result-q { color: var(--text); flex: 1; line-height: 1.5; }
+  .result-correct { color: var(--muted); font-size: 13px; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="tag">Units 1 to 3 · Autumn Term</div>
+    <h1>Autumn Term Review</h1>
+    <p>20 questions · KS3 Science</p>
+  </header>
+  <div id="app"></div>
+</div>
+<script>
+const questions = [
+  { q: "What is electric current?", opts: ["The energy stored in a battery", "The resistance of a wire", "The flow of electric charge around a circuit", "The voltage across a component"], ans: 2, fb: "Current is the flow of electric charge (electrons) around a circuit. It is measured in amps (A)." },
+  { q: "What does voltage measure?", opts: ["How fast charge flows around a circuit", "The push that the battery gives to the charge", "How much resistance a component has", "How many bulbs are in a circuit"], ans: 1, fb: "Voltage is the push that drives the current around the circuit. It is measured in volts (V). A bigger voltage gives a bigger push, so more current flows." },
+  { q: "Which change would make an electromagnet stronger?", opts: ["Using fewer coils of wire", "Switching off the current", "Using more coils of wire", "Using a plastic core instead of an iron core"], ans: 2, fb: "More coils make the electromagnet stronger, because the magnetic field from each coil adds to the others. More current and an iron core also make it stronger." },
+  { q: "In a series circuit, what happens if one bulb breaks?", opts: ["Only that bulb goes out", "All the bulbs go out", "The other bulbs get brighter", "Nothing changes"], ans: 1, fb: "A series circuit has only one path for the current. If one bulb breaks, the path is broken, so all the bulbs go out." },
+  { q: "In a parallel circuit, if one bulb is removed, what happens to the other bulbs?", opts: ["They all go out", "They get dimmer", "They keep working normally", "They get brighter and then burn out"], ans: 2, fb: "Each bulb in a parallel circuit has its own path for the current, so removing one bulb does not stop the others." },
+  { q: "In a suspension bridge, what force acts on the cables?", opts: ["Compression, because they are being squashed", "Tension, because they are being stretched", "Gravity, because they are being pulled sideways", "Friction, because they resist movement"], ans: 1, fb: "The bridge deck hangs from the cables and pulls on them, so the cables are stretched. A force that stretches something is tension." },
+  { q: "A stone pillar holds up a heavy roof. What force acts on the pillar?", opts: ["Tension, because it is being stretched", "Compression, because it is being squashed", "No force, because the pillar does not move", "Air resistance, because the roof is above it"], ans: 1, fb: "The roof pushes down on the pillar and the ground pushes up, so the pillar is squashed. A force that squashes something is compression." },
+  { q: "A box has 500 N pulling it down and 200 N pushing it up. What happens to the box?", opts: ["It stays still, because the forces are balanced", "It moves down at a steady speed", "It speeds up downwards, because the forces are unbalanced", "It moves upwards"], ans: 2, fb: "The forces are unbalanced. The resultant force is 500 N minus 200 N, which is 300 N downwards, so the box speeds up downwards." },
+  { q: "What is true about the forces on an object moving at a constant speed?", opts: ["The forces are unbalanced, because a bigger force acts forwards", "There are no forces acting on it", "The forces are balanced, because they cancel each other out", "Only gravity acts on it"], ans: 2, fb: "When an object moves at a constant speed, the forces on it are balanced. An unbalanced force would make it speed up or slow down." },
+  { q: "A skydiver opens her parachute. Which two forces act on her?", opts: ["Gravity downwards and thrust upwards", "Gravity downwards and air resistance upwards", "Friction downwards and gravity upwards", "Air resistance downwards and thrust upwards"], ans: 1, fb: "Gravity pulls the skydiver down and air resistance pushes up. The parachute has a large surface area, so it greatly increases the air resistance and slows her fall." },
+  { q: "What keeps the planets in orbit around the Sun?", opts: ["The Sun’s light pushing them in a circle", "Gravity pulling them towards the Sun", "No force, because planets drift naturally in a circle", "Magnetic fields from the Sun"], ans: 1, fb: "Gravity pulls the planets towards the Sun and keeps them in orbit. Without gravity, the planets would travel off in a straight line." },
+  { q: "An object has a mass of 5 kg. Using g = 10 N/kg, what is its weight on Earth?", opts: ["5 N", "2 N", "15 N", "50 N"], ans: 3, fb: "Weight = mass × g = 5 × 10 = 50 N. Weight is a force, so it is measured in newtons (N), not kilograms." },
+  { q: "Why do astronauts on the International Space Station seem to float?", opts: ["There is no gravity in space", "They are too far from Earth for gravity to reach them", "They are falling round Earth all the time, and everything falls together", "The space station makes an anti-gravity field"], ans: 2, fb: "The space station and the astronauts are falling round Earth all the time. They fall at the same rate, so the astronauts seem to float. Gravity is still pulling on them." },
+  { q: "A parachute slows a falling object. Which force increases when the parachute opens?", opts: ["Gravity", "Thrust", "Air resistance (drag)", "Friction with the ground"], ans: 2, fb: "The open parachute has a much bigger surface area, so it pushes against more air. This increases the air resistance (drag) acting upwards and slows the fall." },
+  { q: "What happens to the drag on a falling object if it becomes more streamlined?", opts: ["Drag increases because the object moves faster", "Drag decreases because less air is pushed out of the way", "Drag stays the same whatever the shape", "Drag increases because the surface becomes smoother"], ans: 1, fb: "A streamlined shape pushes less air out of the way, so the drag is smaller and the object moves through the air more easily." },
+  { q: "In the egg drop lander challenge, what was the main job of the parachute?", opts: ["To make the lander look like a real spacecraft", "To slow the fall by increasing air resistance", "To make the lander heavier so it lands more steadily", "To steer the lander towards a target"], ans: 1, fb: "The parachute increases the air resistance acting upwards. This slows the fall, so the egg is protected when the lander hits the ground." },
+  { q: "Which sentence describes an input, processing and output system?", opts: ["A system where energy is stored but never used", "A system that notices something, passes on the signal and gives a response", "A system where the output happens before the input", "A system that only works with electrical parts"], ans: 1, fb: "The input notices something, the processing passes on the signal and decides what happens, and the output is the response. Alarms, circuits and the nervous system all work like this." },
+  { q: "In the Mars base alarm, what is the job of the switch?", opts: ["It is the output, because it gives the warning", "It is the processing, because it decides what to do", "It is the input, because it stands for the sensor noticing the danger", "It is the power supply for the alarm"], ans: 2, fb: "The switch is the input. Pressing it stands for the sensor noticing the danger, and it sends the signal that turns on the light and the buzzer (the output)." },
+  { q: "Why do engineers build and test a model before making the final design?", opts: ["To make the project look impressive", "To find problems and improve the design before it is finished", "Because the law says every project needs one", "To use up spare materials"], ans: 1, fb: "Testing a model shows engineers what works and what fails, so they can improve the design. Some problems only show up when you test the real thing." },
+  { q: "Which idea links electricity, forces and space, the three units of this term?", opts: ["They only involve maths calculations", "They all involve energy transfer, forces and input and output systems", "They are separate topics with no link", "They all need a circuit kit to show them"], ans: 1, fb: "All three units involve energy transfer (electrical, movement, gravitational), forces (gravity, thrust, tension) and input and output systems (circuits, the nervous system, the alarm)." }
+];
+let current = 0, score = 0, answered = [], results = [];
+const keys = ['A','B','C','D'];
+const app = document.getElementById('app');
+function render() {
+  if (current >= questions.length) { renderScore(); return; }
+  const q = questions[current];
+  const done = answered[current] !== undefined;
+  const pct = Math.round((current / questions.length) * 100);
+  app.innerHTML = `
+    <div class="dots">${questions.map((_,i)=>{let c='dot';if(i===current)c+=' current';else if(results[i]===true)c+=' correct';else if(results[i]===false)c+=' wrong';return `<div class="${c}"></div>`;}).join('')}</div>
+    <div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-label">${current+1} / ${questions.length}</span></div>
+    <div class="card">
+      <div class="q-num">Question ${current+1}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${q.opts.map((opt,i)=>{let cls='opt';if(done){if(i===q.ans&&i===answered[current])cls+=' correct';else if(i===q.ans)cls+=' reveal';else if(i===answered[current])cls+=' wrong';}return `<button class="${cls}" ${done?'disabled':''} onclick="choose(${i})"><span class="opt-key">${keys[i]}</span>${opt}</button>`;}).join('')}</div>
+      ${done?`<div class="feedback ${results[current]?'correct':'wrong'}"><strong>${results[current]?'✓ Correct!':'✗ Not quite.'}</strong> ${q.fb}</div>`:''}
+    </div>
+    ${done?`<div class="btn-row"><button class="btn btn-primary" onclick="next()">${current<questions.length-1?'Next question →':'See my results →'}</button></div>`:''}`;
+}
+function choose(i) { if(answered[current]!==undefined)return; answered[current]=i; results[current]=(i===questions[current].ans); if(results[current])score++; render(); }
+function next() { current++; render(); }
+function renderScore() {
+  const pct=Math.round((score/questions.length)*100);
+  let heading,msg;
+  if(pct>=90){heading='Outstanding!';msg='You have a strong grasp of this term’s science. Excellent work!';}
+  else if(pct>=70){heading='Well done!';msg='Good understanding overall. Look back at any questions you missed to fill the gaps.';}
+  else if(pct>=50){heading='Good effort!';msg='A solid start. It is worth going over current and voltage, compression and tension, and weight.';}
+  else{heading='Keep going!';msg='Look back at your notes from this term, then give it another try.';}
+  app.innerHTML=`
+    <div class="dots">${questions.map((_,i)=>{let c='dot';if(results[i]===true)c+=' correct';else if(results[i]===false)c+=' wrong';return `<div class="${c}"></div>`;}).join('')}</div>
+    <div class="card score-wrap">
+      <div class="score-circle"><span class="score-big">${score}</span><span class="score-total">out of ${questions.length}</span></div>
+      <div class="score-heading">${heading}</div>
+      <div class="score-msg">${msg}</div>
+      <div class="results-list">${questions.map((q,i)=>`<div class="result-item"><span class="result-icon ${results[i]?'c':'w'}">${results[i]?'✓':'✗'}</span><div><div class="result-q">${q.q}</div>${!results[i]?`<div class="result-correct">Correct answer: ${q.opts[q.ans]}</div>`:''}</div></div>`).join('')}</div>
+      <button class="btn btn-primary" onclick="window.print()">Print my results</button> <button class="btn btn-primary" onclick="restart()">Try again</button>
+    </div>`;
+}
+function restart() { current=0; score=0; answered=[]; results=[]; render(); }
+render();
+</script>
+</body>
+</html>
